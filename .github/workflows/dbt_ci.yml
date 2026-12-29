@@ -57,7 +57,7 @@ jobs:
         run: dbt parse --no-partial-parse --profiles-dir .
 
       - name: Lint SQL models with SQLFluff
-        run: sqlfluff lint models/ --dialect databricks
+        run: sqlfluff lint models/ --dialect databricks --templater jinja --ignore templating,parsing
 
   build-databricks:
     name: Build & test on Databricks

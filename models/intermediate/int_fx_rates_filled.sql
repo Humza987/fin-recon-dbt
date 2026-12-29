@@ -18,74 +18,72 @@ REQUIREMENTS:
 
 with source as (
 
-  select *
-  from {{ ref('stg_fx_rates') }}
+    select *
+    from {{ ref('stg_fx_rates') }}
 
 ),
 
 spine as (
 
-  select distinct
-    dates.as_of_date,
-    currencies.base_currency,
-    currencies.quote_currency
-
-  from (select distinct as_of_date from source) dates
-
-  cross join (
     select distinct
-      base_currency,
-      quote_currency
-    from source
-  ) currencies
+        dates.as_of_date,
+        currencies.base_currency,
+        currencies.quote_currency
+
+    from (select distinct as_of_date from source) as dates
+
+    cross join (
+        select distinct
+            base_currency,
+            quote_currency
+        from source
+    ) as currencies
 
 ),
 
 joined as (
 
-  select
-    spine.as_of_date,
-    spine.base_currency,
-    spine.quote_currency,
-    source.ingest_run_id,
-    source.ingested_at,
-    source.source_system,
-    source.fx_rate,
-    source.rate_type
+    select
+        spine.as_of_date,
+        spine.base_currency,
+        spine.quote_currency,
+        source.ingest_run_id,
+        source.ingested_at,
+        source.source_system,
+        source.fx_rate,
+        source.rate_type
 
-  from spine
+    from spine
 
-  left join source
-    on spine.as_of_date = source.as_of_date
-    and spine.base_currency = source.base_currency
-    and spine.quote_currency = source.quote_currency
+    left outer join source
+        on
+            spine.as_of_date = source.as_of_date
+            and spine.base_currency = source.base_currency
+            and spine.quote_currency = source.quote_currency
 
 ),
 
 filled as (
 
-  select
-    as_of_date,
-    base_currency,
-    quote_currency,
-    ingest_run_id,
-    ingested_at,
-    source_system,
+    select
+        as_of_date,
+        base_currency,
+        quote_currency,
+        ingest_run_id,
+        ingested_at,
+        source_system,
 
-    last_value(fx_rate) ignore nulls over (
-      partition by base_currency, quote_currency
-      order by as_of_date
-      rows between unbounded preceding and current row
-    ) as fx_rate,
+        last_value(fx_rate) ignore nulls over (
+            partition by base_currency, quote_currency
+            order by as_of_date
+            rows between unbounded preceding and current row
+        ) as fx_rate,
 
-    rate_type,
+        rate_type,
 
-    case
-      when fx_rate is null then true
-      else false
-    end as is_fx_rate_carried_forward
+        coalesce(fx_rate is null, false) as is_fx_rate_carried_forward
 
-  from joined
+    from joined
 
 )
 

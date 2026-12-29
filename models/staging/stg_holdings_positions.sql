@@ -21,51 +21,51 @@ REQUIREMENTS:
 
 
 with source as (
-  select 
-      ingest_run_id,
-      as_of_date,
-      ingested_at,
-      source_system,
-      company_code,
-      portfolio_id,
-      security_id,
-      quantity,
-      local_currency,
-      amount_local,
-      functional_currency,
-      amount_functional,
-      group_currency,
-      amount_group
+    select
+        ingest_run_id,
+        as_of_date,
+        ingested_at,
+        source_system,
+        company_code,
+        portfolio_id,
+        security_id,
+        quantity,
+        local_currency,
+        amount_local,
+        functional_currency,
+        amount_functional,
+        group_currency,
+        amount_group
 
-  from {{ ref('holdings_positions') }}
+    from {{ ref('holdings_positions') }}
 ),
 
 renamed as (
- 
- select 
-	trim(ingest_run_id) as ingest_run_id,
-	try_cast(as_of_date as date) as as_of_date,
-	try_cast(ingested_at as timestamp) as ingested_at,
-  
-	upper(trim(source_system)) as source_system,
-	upper(trim(company_code)) as company_code,
-  upper(trim(portfolio_id)) as portfolio_id,
-	upper(trim(security_id)) as security_id,
 
-	try_cast(quantity as decimal(18,2)) as quantity,
+    select
+        trim(ingest_run_id) as ingest_run_id,
+        try_cast(as_of_date as date) as as_of_date,
+        try_cast(ingested_at as timestamp) as ingested_at,
 
-	upper(trim(local_currency)) as local_currency,
-	try_cast(amount_local as decimal(18,2)) as amount_local,
+        upper(trim(source_system)) as source_system,
+        upper(trim(company_code)) as company_code,
+        upper(trim(portfolio_id)) as portfolio_id,
+        upper(trim(security_id)) as security_id,
 
-	upper(trim(functional_currency)) as functional_currency,
-	try_cast(amount_functional as decimal(18,2)) as amount_functional, 
+        try_cast(quantity as decimal(18, 2)) as quantity,
 
-	upper(trim(group_currency)) as group_currency,
-	try_cast(amount_group as decimal(18,2)) as amount_group
+        upper(trim(local_currency)) as local_currency,
+        try_cast(amount_local as decimal(18, 2)) as amount_local,
 
-  from source
+        upper(trim(functional_currency)) as functional_currency,
+        try_cast(amount_functional as decimal(18, 2)) as amount_functional,
+
+        upper(trim(group_currency)) as group_currency,
+        try_cast(amount_group as decimal(18, 2)) as amount_group
+
+    from source
 
 )
 
-select * 
+select *
 from renamed

@@ -18,17 +18,17 @@ REQUIREMENTS:
 
 with source as (
 
-  select 
-      ingest_run_id,
-      as_of_date,
-      ingested_at,
-      source_system,
-      base_currency,
-      quote_currency,
-      fx_rate,
-      rate_type
+    select
+        ingest_run_id,
+        as_of_date,
+        ingested_at,
+        source_system,
+        base_currency,
+        quote_currency,
+        fx_rate,
+        rate_type
 
-  from {{ ref('fx_rates') }}
+    from {{ ref('fx_rates') }}
 
 ),
 

@@ -1,4 +1,3 @@
-
 /*
 MODEL: int_sap_gl_at_position_grain
 LAYER: intermediate (view)
@@ -48,14 +47,11 @@ joined as (
         s.group_currency,
         s.signed_amount_group,
 
-        case
-            when m.gl_account is null then true
-            else false
-        end as is_unmapped_gl_account
+        coalesce(m.gl_account is null, false) as is_unmapped_gl_account
 
-    from source s
+    from source as s
 
-    left join mapping m
+    left outer join mapping as m
         on s.gl_account = m.gl_account
 
     where coalesce(m.recon_scope, 'UNMAPPED') != 'EXCLUDE'

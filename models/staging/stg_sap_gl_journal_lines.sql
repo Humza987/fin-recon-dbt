@@ -62,13 +62,13 @@ renamed as (
         upper(trim(debit_credit_ind)) as debit_credit_ind,
 
         upper(trim(local_currency)) as local_currency,
-        try_cast(amount_local as decimal(18,2)) as amount_local,
+        try_cast(amount_local as decimal(18, 2)) as amount_local,
 
         upper(trim(functional_currency)) as functional_currency,
-        try_cast(amount_functional as decimal(18,2)) as amount_functional,
+        try_cast(amount_functional as decimal(18, 2)) as amount_functional,
 
         upper(trim(group_currency)) as group_currency,
-        try_cast(amount_group as decimal(18,2)) as amount_group,
+        try_cast(amount_group as decimal(18, 2)) as amount_group,
 
         upper(trim(line_description)) as line_description
 
@@ -84,25 +84,21 @@ signed as (
         case
             when debit_credit_ind = 'S' then 1
             when debit_credit_ind = 'H' then -1
-            else null
         end as debit_credit_sign,
 
         case
             when debit_credit_ind = 'S' then amount_local
             when debit_credit_ind = 'H' then -amount_local
-            else null
         end as signed_amount_local,
 
         case
             when debit_credit_ind = 'S' then amount_functional
             when debit_credit_ind = 'H' then -amount_functional
-            else null
         end as signed_amount_functional,
 
         case
             when debit_credit_ind = 'S' then amount_group
             when debit_credit_ind = 'H' then -amount_group
-            else null
         end as signed_amount_group
 
     from renamed

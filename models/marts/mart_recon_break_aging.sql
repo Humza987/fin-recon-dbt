@@ -50,7 +50,7 @@ business_dates as (
     from (
         select distinct as_of_date
         from source
-    ) dates
+    ) as dates
 
 ),
 
@@ -70,9 +70,9 @@ numbered_breaks as (
             order by o.as_of_date
         ) as break_row_number
 
-    from open_breaks o
+    from open_breaks as o
 
-    inner join business_dates b
+    inner join business_dates as b
         on o.as_of_date = b.as_of_date
 
 ),

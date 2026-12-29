@@ -1,4 +1,3 @@
-
 /*
 MODEL: int_holdings_deduped
 LAYER: intermediate (view)

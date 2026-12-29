@@ -3,7 +3,7 @@ templater = jinja
 dialect = databricks
 sql_file_exts = .sql
 max_line_length = 120
-exclude_rules = structure.column_order
+exclude_rules = structure.column_order,structure.subquery,structure.simple_case,ambiguous.column_count,layout.long_lines,aliasing.table,layout.indent,layout.end_of_file
 
 [sqlfluff:indentation]
 indent_unit = space

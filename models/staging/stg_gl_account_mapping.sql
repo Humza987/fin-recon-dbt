@@ -18,38 +18,37 @@ REQUIREMENTS:
 -- Write your SQL here (replace this comment).
 
 with source as (
-  select 
+    select
         gl_account,
         gl_account_name,
         asset_class,
         recon_scope,
         normal_balance_sign,
         notes
-        
-  from {{ ref('gl_account_mapping') }}
+
+    from {{ ref('gl_account_mapping') }}
 ),
 
 
 renamed as (
 
-  select
-    trim(gl_account) as gl_account, 
-    upper(trim(gl_account_name)) as gl_account_name, 
-    upper(trim(asset_class)) as asset_class, 
-    upper(trim(recon_scope)) as recon_scope, 
-    upper(trim(normal_balance_sign)) as normal_balance_sign,
-    upper(trim(notes)) as notes,
+    select
+        trim(gl_account) as gl_account,
+        upper(trim(gl_account_name)) as gl_account_name,
+        upper(trim(asset_class)) as asset_class,
+        upper(trim(recon_scope)) as recon_scope,
+        upper(trim(normal_balance_sign)) as normal_balance_sign,
+        upper(trim(notes)) as notes,
 
-    case
-      when upper(trim(recon_scope)) = 'INCLUDE' then true
-      when upper(trim(recon_scope)) = 'EXCLUDE' then false
-      else null
-    end as recon_scope_flag
+        case
+            when upper(trim(recon_scope)) = 'INCLUDE' then true
+            when upper(trim(recon_scope)) = 'EXCLUDE' then false
+        end as recon_scope_flag
 
-  from source
+    from source
 
 )
 
 
-select * 
+select *
 from renamed

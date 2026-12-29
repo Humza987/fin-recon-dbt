@@ -1,4 +1,3 @@
-
 /*
 MODEL: int_sap_gl_deduped
 LAYER: intermediate (view)
@@ -63,5 +62,5 @@ select
     amount_group,
     signed_amount_group,
     line_description
-    
+
 from dedup
