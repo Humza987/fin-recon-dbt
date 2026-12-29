@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Receives pushed metrics from short-lived scripts:
+  #   - push_dbt_metrics.py (dbt run_results.json)
+  #   - kafka_producer.py / kafka_consumer.py
+  - job_name: "pushgateway"
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
+
+  # Built-in Kafka-compatible broker metrics from Redpanda
+  - job_name: "redpanda"
+    metrics_path: "/public_metrics"
+    static_configs:
+      - targets: ["redpanda:9644"]

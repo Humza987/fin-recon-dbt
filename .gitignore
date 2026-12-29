@@ -1,0 +1,39 @@
+# dbt artifacts
+target/
+dbt_packages/
+logs/
+
+# Local secrets & profiles
+profiles.yml
+.env
+*.pem
+
+# MLflow local tracking artifacts
+mlflow.db
+mlflow.db-journal
+mlruns/
+mlartifacts/
+
+# Airflow local runtime artifacts
+airflow/logs/
+airflow/airflow.db*
+airflow/airflow.cfg
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep answer key out of accidental public spoilers if you prefer (optional)
+# data/expected_answer_key/
+

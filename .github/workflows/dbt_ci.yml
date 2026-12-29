@@ -1,0 +1,102 @@
+# CI/CD pipeline for fin-recon-dbt
+#
+# Job 1 (`validate-static`): runs on every PR and push with zero warehouse usage.
+#   - Validates Python scripts & Airflow DAG syntax
+#   - Installs dbt packages
+#   - Lints dbt SQL models with SQLFluff (Databricks dialect)
+#   - Runs `dbt parse` to validate Jinja, refs, macros, snapshots, and YAML schemas
+#
+# Job 2 (`build-databricks`): runs on pushes to `main` or manual dispatch.
+#   - Executes `dbt build --no-partial-parse` (seeds, staging, intermediate, marts,
+#     SCD2 snapshots, generic tests, and singular control-total tests) on Databricks
+#   - Archives compiled dbt artifacts (`manifest.json`, `run_results.json`)
+
+name: fin-recon CI/CD
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  validate-static:
+    name: Static validation (Python, SQLFluff, dbt parse)
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: "placeholder.cloud.databricks.com"
+      DATABRICKS_HTTP_PATH: "/sql/1.0/warehouses/placeholder"
+      DATABRICKS_TOKEN: "placeholder"
+      DATABRICKS_CATALOG: "fin_recon"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-databricks sqlfluff sqlfluff-templater-dbt
+
+      - name: Check Python scripts and Airflow DAG syntax
+        run: |
+          python -m py_compile scripts/*.py observability/scripts/*.py airflow/dags/*.py
+
+      - name: Configure placeholder dbt profile
+        run: cp profiles.yml.example profiles.yml
+
+      - name: Install dbt packages
+        run: dbt deps --profiles-dir .
+
+      - name: Validate dbt project graph and YAML schemas
+        run: dbt parse --no-partial-parse --profiles-dir .
+
+      - name: Lint SQL models with SQLFluff
+        run: sqlfluff lint models/ --dialect databricks
+
+  build-databricks:
+    name: Build & test on Databricks
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    needs: validate-static
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_CATALOG: ${{ secrets.DATABRICKS_CATALOG }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dbt-databricks
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-databricks
+
+      - name: Configure dbt profile
+        run: cp profiles.yml.example profiles.yml
+
+      - name: Run dbt deps and dbt build (seeds, models, snapshots, tests)
+        run: |
+          dbt deps --profiles-dir .
+          dbt build --no-partial-parse --target dev --profiles-dir .
+
+      - name: Upload dbt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-artifacts
+          path: |
+            target/manifest.json
+            target/run_results.json
+          retention-days: 14

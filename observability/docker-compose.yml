@@ -1,0 +1,65 @@
+# Simplified local streaming + observability stack for fin-recon-dbt.
+# Zero Databricks credits used — everything runs locally in Docker.
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down
+#
+# Endpoints:
+#   Grafana:     http://localhost:3000  (admin / admin)
+#   Prometheus:  http://localhost:9090
+#   Pushgateway: http://localhost:9091
+#   Redpanda:    localhost:19092 (Kafka API), http://localhost:9644/public_metrics
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.10
+    container_name: fin-recon-redpanda
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+      - "9644:9644"
+
+  pushgateway:
+    image: prom/pushgateway:v1.9.0
+    container_name: fin-recon-pushgateway
+    ports:
+      - "9091:9091"
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: fin-recon-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - pushgateway
+      - redpanda
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: fin-recon-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

@@ -1,0 +1,28 @@
+[sqlfluff]
+templater = jinja
+dialect = databricks
+sql_file_exts = .sql
+max_line_length = 120
+exclude_rules = structure.column_order
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:layout.select_targets]
+wildcard_policy = single
+
+[sqlfluff:rules:ambiguous.join]
+fully_qualify_join_types = outer

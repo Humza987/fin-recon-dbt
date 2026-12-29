@@ -1,0 +1,20 @@
+version: 2
+
+# NOTE: Because Phase 1 uses `dbt seed` to load CSVs into the `raw` schema,
+# your staging models should use {{ ref('table_name') }} right now.
+#
+# When you later switch to a Python / Finance API loader writing directly
+# into Unity Catalog `raw.*` tables, uncomment this block and switch staging
+# models from ref(...) to source('raw', '...').
+
+# sources:
+#   - name: raw
+#     schema: raw
+#     description: "Immutable bronze landing zone (csv/API extracts with ingest_run_id)."
+#     tables:
+#       - name: sap_gl_journal_lines
+#       - name: holdings_positions
+#       - name: fx_rates
+#       - name: company_code_ref
+#       - name: gl_account_mapping
+#       - name: ingest_batch_log

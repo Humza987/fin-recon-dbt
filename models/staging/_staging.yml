@@ -1,0 +1,289 @@
+version: 2
+
+# Fill in descriptions and generic tests as you complete each staging model.
+models:
+  - name: stg_sap_gl_journal_lines
+    description: >
+      Standardizes SAP general ledger journal lines. Each row represents
+      one journal line within a posting document, reporting date and
+      ingestion run. Debit entries (S) are positive and credit entries
+      (H) are negative across local, functional and group currencies.
+    columns:
+      - name: ingest_run_id
+        description: Unique identifier for the ingestion run.
+        data_tests:
+          - not_null
+
+      - name: as_of_date
+        description: Reporting date associated with the journal line.
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: Timestamp when the journal line was ingested.
+        data_tests:
+          - not_null
+
+      - name: source_system
+        description: Source system supplying the journal line.
+        data_tests:
+          - not_null
+
+      - name: company_code
+        description: Legal entity associated with the journal line.
+        data_tests:
+          - not_null
+
+      - name: document_id
+        description: SAP accounting document identifier.
+        data_tests:
+          - not_null
+
+      - name: line_item
+        description: Line item number within the SAP accounting document.
+        data_tests:
+          - not_null
+
+      - name: gl_account
+        description: General ledger account associated with the journal line.
+        data_tests:
+          - not_null
+
+      - name: security_id
+        description: Security identifier associated with the journal line.
+
+      - name: debit_credit_ind
+        description: Normalized SAP debit or credit indicator. S is debit and H is credit.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['S', 'H']
+
+      - name: debit_credit_sign
+        description: Numeric sign derived from the SAP indicator. S equals 1 and H equals -1.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [-1, 1]
+
+      - name: local_currency
+        description: Original journal currency.
+        data_tests:
+          - not_null
+
+      - name: amount_local
+        description: Original unsigned journal amount in local currency.
+        data_tests:
+          - not_null
+
+      - name: signed_amount_local
+        description: Signed journal amount in local currency.
+        data_tests:
+          - not_null
+
+      - name: functional_currency
+        description: Functional currency of the reporting company.
+        data_tests:
+          - not_null
+
+      - name: amount_functional
+        description: Original unsigned journal amount in functional currency.
+        data_tests:
+          - not_null
+
+      - name: signed_amount_functional
+        description: Signed journal amount in functional currency.
+        data_tests:
+          - not_null
+
+      - name: group_currency
+        description: Group reporting currency, expected to be CAD.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CAD']
+
+      - name: amount_group
+        description: Original unsigned journal amount in group currency.
+        data_tests:
+          - not_null
+
+      - name: signed_amount_group
+        description: Signed journal amount in group currency.
+        data_tests:
+          - not_null
+
+      - name: line_description
+        description: Description of the SAP journal line.
+
+  - name: stg_holdings_positions
+    description: >
+      Standardizes investment holdings positions. Each row represents
+      one security position for a company and portfolio on a given date
+      and ingestion run. Preserves local, functional and group currency
+      amounts for financial reconciliation.
+    columns:
+      - name: ingest_run_id
+        description: Unique identifier for the holdings ingestion batch.
+        data_tests:
+          - not_null
+
+      - name: as_of_date
+        description: Reporting date associated with the holdings position.
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: Timestamp when the holdings record was ingested.
+        data_tests:
+          - not_null
+
+      - name: source_system
+        description: System that supplied the holdings record.
+        data_tests:
+          - not_null
+
+      - name: company_code
+        description: Legal entity or company associated with the position.
+        data_tests:
+          - not_null
+
+      - name: portfolio_id
+        description: Portfolio containing the security position.
+        data_tests:
+          - not_null
+
+      - name: security_id
+        description: Identifier of the held security.
+        data_tests:
+          - not_null
+
+      - name: quantity
+        description: Quantity of the security held.
+        data_tests:
+          - not_null
+
+      - name: local_currency
+        description: Original currency of the holding.
+        data_tests:
+          - not_null
+
+      - name: amount_local
+        description: Holding value in its original local currency.
+        data_tests:
+          - not_null
+
+      - name: functional_currency
+        description: Functional currency of the reporting company.
+        data_tests:
+          - not_null
+
+      - name: amount_functional
+        description: Holding value in the company's functional currency.
+        data_tests:
+          - not_null
+
+      - name: group_currency
+        description: Group reporting currency, expected to be CAD.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CAD']
+
+      - name: amount_group
+        description: Holding value in group reporting currency.
+        data_tests:
+          - not_null
+
+  - name: stg_fx_rates
+    description: >
+      Standardizes foreign exchange rates from source feeds. Each row represents
+      an exchange rate for a currency pair on a given date and ingestion run.
+      Rates are expressed as units of the quote currency (CAD) per one unit
+      of the base currency.
+    columns:
+      - name: ingest_run_id
+        description: Unique identifier for the ingestion run.
+        data_tests:
+          - not_null
+
+      - name: as_of_date
+        description: Date on which the exchange rate applies.
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: Timestamp when the exchange rate record was ingested.
+
+      - name: source_system
+        description: Source that supplied the exchange rate, such as FX_FEED or FRANKFURTER_API.
+
+      - name: base_currency
+        description: Three-letter ISO currency code being converted from.
+        data_tests:
+          - not_null
+
+      - name: quote_currency
+        description: Three-letter ISO currency code being converted to. Expected to be CAD.
+        data_tests:
+          - not_null
+
+      - name: fx_rate
+        description: Exchange rate expressed as quote currency units per one base currency unit.
+        data_tests:
+          - not_null
+
+      - name: rate_type
+        description: Type of exchange rate, such as EOD_SPOT.
+        data_tests:
+          - not_null
+
+  - name: stg_gl_account_mapping
+    description: >
+      Standardizes the general ledger account mapping reference table.
+      Each row represents one GL account and identifies its asset class,
+      reconciliation scope, and normal balance direction.
+    columns:
+      - name: gl_account
+        description: Unique general ledger account identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: gl_account_name
+        description: Standardized descriptive name of the GL account.
+        data_tests:
+          - not_null
+
+      - name: asset_class
+        description: Asset or account classification associated with the GL account.
+        data_tests:
+          - not_null
+
+      - name: recon_scope
+        description: Indicates whether the GL account is included or excluded from reconciliation.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['INCLUDE', 'EXCLUDE']
+
+      - name: normal_balance_sign
+        description: Expected normal balance direction for the GL account.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DEBIT', 'CREDIT']
+
+      - name: notes
+        description: Additional business context about the GL account.
+
+      - name: recon_scope_flag
+        description: Boolean representation of reconciliation scope.
+        data_tests:
+          - not_null

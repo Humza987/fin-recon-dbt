@@ -1,0 +1,53 @@
+name: "fin_recon_dbt"
+version: "1.0.0"
+config-version: 2
+
+profile: "fin_recon_dbt"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Simple, single-source-of-truth config for reconciliation behavior.
+# Override any of these at runtime with --vars, e.g.:
+#   dbt build --vars '{"recon_tolerance_group": 0.10, "recon_as_of_date": "2026-12-15"}'
+vars:
+  # Enterprise 3-currency setup: Local -> Functional -> Group (CAD)
+  group_currency: "CAD"
+
+  # Absolute amount tolerances used to separate MATCH vs DIFF
+  recon_tolerance_local: 0.01
+  recon_tolerance_functional: 0.01
+  recon_tolerance_group: 0.05 # Slightly wider to allow small FX rounding
+
+  # When true, MATCH_ZERO requires strictly 0.00 on both sides (not just within tolerance)
+  match_zero_strict: true
+
+  # Optional backfill/replay filter (leave null to process all available dates)
+  recon_as_of_date: null
+
+# Seeds load straight into the `raw` schema (Unity Catalog: <catalog>.raw.<table>)
+seeds:
+  fin_recon_dbt:
+    +schema: raw
+    +quote_columns: false
+
+# Snowflake-style layered architecture on Databricks Unity Catalog
+models:
+  fin_recon_dbt:
+    staging:
+      +schema: stg
+      +materialized: view
+    intermediate:
+      +schema: int
+      +materialized: view # Flip to ephemeral later if you want fewer objects
+    marts:
+      +schema: mart
+      +materialized: table

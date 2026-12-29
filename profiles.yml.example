@@ -1,0 +1,40 @@
+# Copy this file to ~/.dbt/profiles.yml when you are ready to connect Databricks.
+# NEVER commit a real Personal Access Token (PAT) to git.
+#
+# In Databricks Free Edition:
+#   - Use the pre-created "Serverless Starter Warehouse" (2X-Small).
+#   - Keep threads low (1 or 2) to stay well within fair-usage limits.
+#   - Unity Catalog names must be lowercase with no spaces or dots.
+
+fin_recon_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      method: token
+      host: "{{ env_var('DATABRICKS_HOST', 'dbc-REPLACE-ME.cloud.databricks.com') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/REPLACE-ME') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', 'dapi-REPLACE-ME') }}"
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'fin_recon') }}"
+      schema: dev
+      threads: 1
+
+    ci:
+      type: databricks
+      method: token
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'fin_recon') }}"
+      schema: "{{ env_var('DBT_CI_SCHEMA', 'ci') }}"
+      threads: 1
+
+    prod:
+      type: databricks
+      method: token
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'fin_recon') }}"
+      schema: prod
+      threads: 1

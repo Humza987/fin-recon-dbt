@@ -1,0 +1,5 @@
+company_code,portfolio_id,entity_name,functional_currency,group_currency
+CA01,PF_CA_EQ,Canadian Equity Fund,CAD,CAD
+US01,PF_US_EQ,US Core Equity Fund,USD,CAD
+EU01,PF_EU_FI,Euro Fixed Income Fund,EUR,CAD
+UK01,PF_UK_BAL,UK Balanced Fund,GBP,CAD

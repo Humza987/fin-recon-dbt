@@ -1,0 +1,142 @@
+version: 2
+
+models:
+  - name: fct_gl_holdings_recon
+    description: >
+      Daily GL (SAP) vs. Holdings/Positions reconciliation at position grain
+      across local, functional, and group (CAD) currencies.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - as_of_date
+              - company_code
+              - security_id
+              - local_currency
+              - functional_currency
+              - group_currency
+    columns:
+      - name: recon_key
+        description: Surrogate primary key generated from the reconciliation grain.
+        data_tests:
+          - not_null
+          - unique
+      - name: as_of_date
+        description: Business reporting date for the reconciliation.
+        data_tests:
+          - not_null
+      - name: company_code
+        description: Legal entity / company code.
+        data_tests:
+          - not_null
+      - name: security_id
+        description: Security / instrument identifier.
+        data_tests:
+          - not_null
+      - name: local_currency
+        description: Transaction / security currency.
+        data_tests:
+          - not_null
+      - name: functional_currency
+        description: Entity functional currency.
+        data_tests:
+          - not_null
+      - name: group_currency
+        description: Consolidated group reporting currency (CAD).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CAD']
+      - name: recon_status
+        description: Reconciliation outcome classification.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'MATCH'
+                  - 'MATCH_ZERO'
+                  - 'DIFF'
+                  - 'MISSING_IN_LEDGER'
+                  - 'MISSING_IN_HOLDINGS'
+      - name: break_currency_flag
+        description: Identifies which currency dimension caused a break.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'NONE'
+                  - 'MISSING_SOURCE'
+                  - 'LOCAL_ONLY'
+                  - 'FUNCTIONAL_ONLY'
+                  - 'GROUP_ONLY'
+                  - 'MULTIPLE_OR_OTHER'
+      - name: is_unmapped_gl_account
+        description: True when at least one contributing GL account is absent from gl_account_mapping.
+        data_tests:
+          - not_null
+      - name: recon_run_id
+        description: dbt invocation UUID that produced this reconciliation record.
+        data_tests:
+          - not_null
+      - name: recon_run_at
+        description: Timestamp when this reconciliation record was generated.
+        data_tests:
+          - not_null
+
+  - name: mart_recon_daily_summary
+    description: >
+      Daily rollup of reconciliation position counts and variances by
+      company_code and recon_status across local, functional, and group (CAD) currencies.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - as_of_date
+              - company_code
+              - recon_status
+    columns:
+      - name: as_of_date
+        data_tests:
+          - not_null
+      - name: company_code
+        data_tests:
+          - not_null
+      - name: recon_status
+        data_tests:
+          - not_null
+      - name: position_count
+        data_tests:
+          - not_null
+
+  - name: mart_recon_break_aging
+    description: >
+      Tracks open reconciliation breaks (DIFF, MISSING_IN_LEDGER, MISSING_IN_HOLDINGS)
+      and consecutive business days each break has remained open using gaps-and-islands.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - as_of_date
+              - company_code
+              - security_id
+              - local_currency
+              - functional_currency
+              - group_currency
+    columns:
+      - name: consecutive_break_days
+        description: Number of consecutive business days the break has stayed open.
+        data_tests:
+          - not_null
+      - name: aging_bucket
+        description: Aging tier for triage and escalation.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '1 day'
+                  - '2-3 days'
+                  - '4+ days / escalate'

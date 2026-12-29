@@ -1,0 +1,5 @@
+gl_account,gl_account_name,asset_class,recon_scope,normal_balance_sign,notes
+120100,Equity Investments - Book Value,EQUITY,INCLUDE,DEBIT,In-scope equity position account
+120200,Fixed Income Investments - Book Value,FIXED_INCOME,INCLUDE,DEBIT,In-scope bond position account
+120300,ADR / Cross-Border Equity - Book Value,EQUITY,INCLUDE,DEBIT,In-scope cross-currency equity account
+610010,Management Fee Expense,EXPENSE,EXCLUDE,DEBIT,Out of scope for holdings recon
