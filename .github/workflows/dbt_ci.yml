@@ -68,7 +68,7 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-      DATABRICKS_CATALOG: ${{ secrets.DATABRICKS_CATALOG }}
+      DATABRICKS_CATALOG: ${{ secrets.DATABRICKS_CATALOG || 'fin_recon' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
